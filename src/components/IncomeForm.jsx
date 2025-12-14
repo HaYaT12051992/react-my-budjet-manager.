@@ -12,7 +12,14 @@ export default function IncomeForm({ onAddIncome }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!description || !amount) return;
-    onAddIncome({ description, amount: Number(amount) });
+
+    const newIncome = {
+      description,
+      amount: Number(amount),
+      date: new Date().toISOString().split("T")[0], // إضافة التاريخ YYYY-MM-DD
+    };
+
+    onAddIncome(newIncome);
     setDescription("");
     setAmount("");
   };

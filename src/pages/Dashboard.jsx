@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Confetti from "react-confetti";
 
@@ -6,11 +6,42 @@ import BalanceCard from "../components/BalanceCard";
 import IncomeForm from "../components/IncomeForm";
 import ExpenseForm from "../components/ExpenseForm";
 import Chart from "../components/Chart";
+import MonthlySummary from "../components/MonthlySummary";
+import FinancialTips from "../components/FinancialTips";
+
+// Themes definition
+const themes = {
+  blue: {
+    gradient: "linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)",
+    cardBg: "bg-white dark:bg-gray-800",
+  },
+  green: {
+    gradient: "linear-gradient(135deg, #16a34a 0%, #4ade80 100%)",
+    cardBg: "bg-white dark:bg-gray-800",
+  },
+  sunset: {
+    gradient: "linear-gradient(135deg, #f97316 0%, #fcd34d 100%)",
+    cardBg: "bg-white dark:bg-gray-800",
+  },
+};
 
 export default function Dashboard() {
   const [incomeList, setIncomeList] = useState([]);
   const [expenseList, setExpenseList] = useState([]);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [screenSize, setScreenSize] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  });
+
+  const [theme, setTheme] = useState("blue"); // Default theme
+
+  useEffect(() => {
+    const handleResize = () =>
+      setScreenSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleAddIncome = (income) => {
     setIncomeList((prev) => [...prev, income]);
@@ -25,62 +56,119 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* 🌟 Background from PUBLIC */}
+    <div className="relative min-h-screen overflow-hidden bg-gray-50 dark:bg-gray-900">
+      
+      {/* Background gradient */}
       <motion.div
-        className="absolute inset-0 w-full h-full bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/image .avif')" }}  
-        animate={{
-          scale: [1, 1.05, 1],
-          filter: ["blur(0px)", "blur(3px)", "blur(0px)"],
-          opacity: [0.9, 1, 0.9],
-        }}
-        transition={{
-          duration: 15,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
+        className="absolute inset-0"
+        style={{ background: themes[theme].gradient }}
+        animate={{ scale: [1, 1.05, 1] }}
+        transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* Dark overlay for readability */}
-      <div className="absolute inset-0 bg-black/40"></div>
+      <div className="absolute inset-0 bg-black/25" />
 
-      {/* Confetti */}
-      {showConfetti && (
-        <Confetti width={window.innerWidth} height={window.innerHeight} />
-      )}
+      {showConfetti && <Confetti width={screenSize.width} height={screenSize.height} />}
 
-      <main className="relative max-w-5xl mx-auto py-8 px-4 space-y-8 
-                       bg-white/30 backdrop-blur-xl shadow-xl rounded-2xl mt-10">
+      {/* Theme Selector */}
+      <div className="absolute top-4 right-4 flex gap-2 z-50">
+        {Object.keys(themes).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTheme(t)}
+            className={`px-3 py-1 rounded-full font-medium text-sm text-white ${
+              theme === t ? "ring-2 ring-white" : "opacity-70 hover:opacity-100"
+            }`}
+            style={{
+              background:
+                t === "blue" ? "#3b82f6" : t === "green" ? "#16a34a" : "#f97316",
+            }}
+          >
+            {t.charAt(0).toUpperCase() + t.slice(1)}
+          </button>
+        ))}
+      </div>
 
+      <main className="relative max-w-6xl mx-auto mt-12 p-6 space-y-8">
+
+        {/* Balance Card */}
         <AnimatePresence>
           <motion.div
-            key="balance"
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -30 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
             transition={{ duration: 0.7, type: "spring", stiffness: 120 }}
           >
-            <BalanceCard income={incomeList} expenses={expenseList} />
+            <BalanceCard
+              income={incomeList}
+              expenses={expenseList}
+              className={`hover:shadow-2xl transition-shadow duration-300 ${themes[theme].cardBg}`}
+            />
           </motion.div>
         </AnimatePresence>
 
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8 }}
-        >
-          <IncomeForm onAddIncome={handleAddIncome} />
-          <ExpenseForm onAddExpense={handleAddExpense} />
-        </motion.div>
+        {/* Monthly Summary & Financial Tips */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileHover={{ scale: 1.03 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <MonthlySummary
+              incomeList={incomeList}
+              expenseList={expenseList}
+              className={`hover:shadow-2xl transition-shadow duration-300 ${themes[theme].cardBg}`}
+            />
+          </motion.div>
 
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileHover={{ scale: 1.03 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+          >
+            <FinancialTips className={`hover:shadow-2xl transition-shadow duration-300 ${themes[theme].cardBg}`} />
+          </motion.div>
+        </div>
+
+        {/* Forms */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0 }}
+            whileHover={{ scale: 1.02 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.6 }}
+          >
+            <IncomeForm
+              onAddIncome={handleAddIncome}
+              className={`hover:shadow-xl transition-shadow duration-300 ${themes[theme].cardBg}`}
+            />
+          </motion.div>
+
+          <motion.div
+            initial={{ scale: 0.95, opacity: 0 }}
+            whileHover={{ scale: 1.02 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+          >
+            <ExpenseForm
+              onAddExpense={handleAddExpense}
+              className={`hover:shadow-xl transition-shadow duration-300 ${themes[theme].cardBg}`}
+            />
+          </motion.div>
+        </div>
+
+        {/* Chart */}
         <motion.div
-          initial={{ scale: 0.9, opacity: 0 }}
+          initial={{ scale: 0.95, opacity: 0 }}
+          whileHover={{ scale: 1.02 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.7, type: "spring" }}
+          transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <Chart expenses={expenseList} />
+          <Chart
+            expenses={expenseList}
+            className={`hover:shadow-2xl transition-shadow duration-300 rounded-xl ${themes[theme].cardBg}`}
+          />
         </motion.div>
       </main>
     </div>

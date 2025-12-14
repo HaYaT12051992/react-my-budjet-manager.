@@ -13,7 +13,15 @@ export default function ExpenseForm({ onAddExpense }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!description || !amount) return;
-    onAddExpense({ description, amount: Number(amount), category });
+
+    const newExpense = {
+      description,
+      amount: Number(amount),
+      category,
+      date: new Date().toISOString().split("T")[0], // إضافة التاريخ YYYY-MM-DD
+    };
+
+    onAddExpense(newExpense);
     setDescription("");
     setAmount("");
     setCategory("Food");

@@ -27,8 +27,7 @@ This project was built as my final capstone project during the ALX Front-End Dev
 ---
 
 ## 🎥 Demo Video
-👉 Loom demo: **ADD YOUR LOOM LINK HERE**
-
+ Loom demo [Watch the demo] 👉: https://www.loom.com/share/160a3c1eecfb4e84b64b0f997b062c92
 ---
 
 ## ⚠️ Known Issues
